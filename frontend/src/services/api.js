@@ -75,11 +75,10 @@ export const matchReportGet = (id) => API.get(`/matches/${id}/report`);
 export const tournamentResults = (id) => API.get(`/tournaments/${id}/results`);
 export const tournamentPointsTable = (id) => API.get(`/tournaments/${id}/points-table`);
 export const tournamentReportCreate = (id, data) => API.post(`/tournaments/${id}/report`, data);
-const publicAPI = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL || '/api' });
-
-
-export const dashboardStats = () => API.get('/dashboard/stats');
+export const tournamentReportGet = (id) => API.get(`/tournaments/${id}/report`);
 
 // Public (unauthenticated) API instance — no auth interceptor, no sensitive data
-publicAPI = axios.create({ baseURL: '/api' });
+const publicAPI = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL || '/api' });
 export const publicDashboard = () => publicAPI.get('/public/dashboard');
+
+export const dashboardStats = () => API.get('/dashboard/stats');
