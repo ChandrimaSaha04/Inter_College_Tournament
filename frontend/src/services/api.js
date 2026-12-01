@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API = axios.create({ baseURL: '/api' });
+const API = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL || '/api' });
+
 
 API.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
@@ -74,7 +75,8 @@ export const matchReportGet = (id) => API.get(`/matches/${id}/report`);
 export const tournamentResults = (id) => API.get(`/tournaments/${id}/results`);
 export const tournamentPointsTable = (id) => API.get(`/tournaments/${id}/points-table`);
 export const tournamentReportCreate = (id, data) => API.post(`/tournaments/${id}/report`, data);
-export const tournamentReportGet = (id) => API.get(`/tournaments/${id}/report`);
+const publicAPI = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL || '/api' });
+
 
 export const dashboardStats = () => API.get('/dashboard/stats');
 
