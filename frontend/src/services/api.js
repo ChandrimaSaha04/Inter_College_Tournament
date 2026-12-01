@@ -81,5 +81,5 @@ const publicAPI = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL || '
 export const dashboardStats = () => API.get('/dashboard/stats');
 
 // Public (unauthenticated) API instance — no auth interceptor, no sensitive data
-const publicAPI = axios.create({ baseURL: '/api' });
+publicAPI = axios.create({ baseURL: '/api' });
 export const publicDashboard = () => publicAPI.get('/public/dashboard');
