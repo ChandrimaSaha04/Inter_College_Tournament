@@ -12,7 +12,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const JWT_SECRET = process.env.JWT_SECRET || 'ictms_secret_key_2026';
 
-app.use(cors({ origin: ['https://ictms-xxx.vercel.app', 'http://localhost:3000'] }));
+app.use(cors({ origin: ['https://inter-college-tournament.vercel.app/', 'http://localhost:3000'] }));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
