@@ -7,11 +7,13 @@ export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
     setLoading(true);
     try {
       const res = await authLogin({ email: form.email, password: form.password });
@@ -27,7 +29,7 @@ export default function Login() {
       <div className="auth-card">
         <div className="auth-header">
           <div className="auth-title">
-            <i className="fa-solid fa-sign-in-alt"></i> Welcome Back
+            <i className="fa-solid fa-trophy"></i> ICTMS
           </div>
           <div className="auth-subtitle">Sign in to manage your tournament activities</div>
         </div>
@@ -35,14 +37,21 @@ export default function Login() {
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label className="field-label">Email Address</label>
-            <input type="email" className="form-control" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+            <div className="password-input">
+              <input type="email" className="form-control" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+            </div>
           </div>
           <div className="form-group">
             <label className="field-label">Password</label>
-            <input type="password" className="form-control" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+            <div className="password-input">
+              <input type={showPassword ? 'text' : 'password'} className="form-control" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                <i className={showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'}></i>
+              </button>
+            </div>
           </div>
           <button className="btn btn-primary w-100" type="submit" disabled={loading}>
-              {loading ? (<><i className="fa-solid fa-circle-notch fa-spin"></i> Signing in...</>) : (<><i className="fa-solid fa-sign-in-alt"></i> Login</>)}
+            {loading ? (<><i className="fa-solid fa-circle-notch fa-spin"></i> Signing in...</>) : (<><i className="fa-solid fa-sign-in-alt"></i> Login</>)}
           </button>
         </form>
         <div className="auth-divider">Or</div>

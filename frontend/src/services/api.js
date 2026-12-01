@@ -77,3 +77,7 @@ export const tournamentReportCreate = (id, data) => API.post(`/tournaments/${id}
 export const tournamentReportGet = (id) => API.get(`/tournaments/${id}/report`);
 
 export const dashboardStats = () => API.get('/dashboard/stats');
+
+// Public (unauthenticated) API instance — no auth interceptor, no sensitive data
+const publicAPI = axios.create({ baseURL: '/api' });
+export const publicDashboard = () => publicAPI.get('/public/dashboard');

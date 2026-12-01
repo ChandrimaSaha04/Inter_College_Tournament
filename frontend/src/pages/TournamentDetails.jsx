@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { tournamentGet, tournamentRegistrations, tournamentRegister, tournamentRulesGet, tournamentResults, tournamentPointsTable } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import PageHeader from '../components/ui/PageHeader';
+import StatusBadge from '../components/ui/StatusBadge';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/ui/Skeleton';
 
 export default function TournamentDetails() {
   const { id } = useParams();
@@ -27,20 +31,44 @@ export default function TournamentDetails() {
   const isAdmin = user?.role === 'tournament_administrator';
   const isCoord = user?.role === 'college_coordinator' || user?.role === 'team_manager';
 
-  if (loading) return <div className="loading"><div className="spinner"></div><p>Loading tournament...</p></div>;
-  if (!tournament) return <div className="empty-state"><i className="fa-solid fa-exclamation-circle"></i><h3>Tournament not found</h3></div>;
+  if (loading) {
+    return (
+      <div>
+        <PageHeader title="Tournament" subtitle="Loading tournament details..." breadcrumb="Home / Tournaments" />
+        <div className="card">
+          <div className="card-body">
+            <div className="loading" style={{ height: '400px' }}>
+              <div className="spinner"></div>
+              <p>Loading tournament...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (!tournament) {
+    return (
+      <div>
+        <PageHeader title="Tournament" subtitle="Tournament not found" breadcrumb="Home / Tournaments" />
+        <div className="card">
+          <div className="card-body">
+            <EmptyState icon="fa-exclamation-circle" title="Tournament not found" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">{tournament.name}</h1>
-          <p className="page-sub">{tournament.sport} &bull; {tournament.format}</p>
-        </div>
-        <div className="btn-group">
-          <a href="/tournaments" className="btn btn-info btn-sm"><i className="fa-solid fa-arrow-left"></i> Back</a>
-          {isAdmin && <a href={`/tournaments/${id}/matches`} className="btn btn-primary btn-sm"><i className="fa-solid fa-futbol"></i> Manage Matches</a>}
-        </div>
+      <PageHeader
+        title={tournament.name}
+        subtitle={`${tournament.sport} • ${tournament.format}`}
+        breadcrumb={`Home / Tournaments / ${tournament.name}`}
+      />
+      <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+        <a href="/tournaments" className="btn btn-info btn-sm"><i className="fa-solid fa-arrow-left"></i> Back</a>
+        {isAdmin && <a href={`/tournaments/${id}/matches`} className="btn btn-primary btn-sm"><i className="fa-solid fa-futbol"></i> Manage Matches</a>}
       </div>
 
       <div className="card">
@@ -54,19 +82,74 @@ export default function TournamentDetails() {
           </div>
 
           {activeTab === 'details' && (
-            <div style={{ marginTop: '1rem' }}>
-              <div className="form-row">
-                <div className="form-group" style={{ marginBottom: '0' }}><label className="field-label">Sport</label><p style={{ color: '#64748b' }}>{tournament.sport}</p></div>
-                <div className="form-group" style={{ marginBottom: '0' }}><label className="field-label">Format</label><p style={{ color: '#64748b' }}>{tournament.format || '-'}</p></div>
-                <div className="form-group" style={{ marginBottom: '0' }}><label className="field-label">Dates</label><p style={{ color: '#64748b' }}>{tournament.start_date} to {tournament.end_date}</p></div>
-                <div className="form-group" style={{ marginBottom: '0' }}><label className="field-label">Venue</label><p style={{ color: '#64748b' }}>{tournament.venue || '-'}</p></div>
+            <div style={{ marginTop: '1rem', display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px' }}>
+              <div className="card" style={{ border: 'none', boxShadow: 'none', marginBottom: 0 }}>
+                <div className="card-body" style={{ padding: '16px' }}>
+                  <div className="card-head">
+                    <span className="card-title"><i className="fa-solid fa-info-circle"></i> Tournament Details</span>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginTop: '12px' }}>
+                    <div className="form-group" style={{ marginBottom: '0' }}>
+                      <label className="field-label">Sport</label>
+                      <p style={{ color: '#0f172a', fontSize: '13px', fontWeight: 600 }}>{tournament.sport}</p>
+                    </div>
+                    <div className="form-group" style={{ marginBottom: '0' }}>
+                      <label className="field-label">Format</label>
+                      <p style={{ color: '#0f172a', fontSize: '13px', fontWeight: 600 }}>{tournament.format || '-'}</p>
+                    </div>
+                    <div className="form-group" style={{ marginBottom: '0', gridColumn: 'span 2' }}>
+                      <label className="field-label">Dates</label>
+                      <p style={{ color: '#0f172a', fontSize: '13px', fontWeight: 600 }}>{tournament.start_date} to {tournament.end_date}</p>
+                    </div>
+                    <div className="form-group" style={{ marginBottom: '0', gridColumn: 'span 2' }}>
+                      <label className="field-label">Venue</label>
+                      <p style={{ color: '#0f172a', fontSize: '13px', fontWeight: 600 }}>{tournament.venue || '-'}</p>
+                    </div>
+                    <div className="form-group" style={{ marginBottom: '0' }}>
+                      <label className="field-label">Registration Deadline</label>
+                      <p style={{ color: '#0f172a', fontSize: '13px', fontWeight: 600 }}>{tournament.registration_deadline || '-'}</p>
+                    </div>
+                    <div className="form-group" style={{ marginBottom: '0' }}>
+                      <label className="field-label">Max Teams</label>
+                      <p style={{ color: '#0f172a', fontSize: '13px', fontWeight: 600 }}>{tournament.max_teams || '-'}</p>
+                    </div>
+                    <div className="form-group" style={{ marginBottom: '0', gridColumn: 'span 2' }}>
+                      <label className="field-label">Status</label>
+                      <StatusBadge status={tournament.status} />
+                    </div>
+                  </div>
+                  {isCoord && (
+                    <button className="btn btn-success mt-2" style={{ width: '100%', marginTop: '12px' }} onClick={() => { window.location.href = `/tournaments/${id}/register`; }}>
+                      <i className="fa-solid fa-plus"></i> Register Team for this Tournament
+                    </button>
+                  )}
+                </div>
               </div>
-              <div className="form-row" style={{ marginTop: '1rem' }}>
-                <div className="form-group" style={{ marginBottom: '0' }}><label className="field-label">Registration Deadline</label><p style={{ color: '#64748b' }}>{tournament.registration_deadline || '-'}</p></div>
-                <div className="form-group" style={{ marginBottom: '0' }}><label className="field-label">Max Teams</label><p style={{ color: '#64748b' }}>{tournament.max_teams || '-'}</p></div>
-                <div className="form-group" style={{ marginBottom: '0' }}><label className="field-label">Status</label><span className={`badge ${tournament.status === 'Completed' ? 'badge-completed' : 'badge-scheduled'}`}>{tournament.status}</span></div>
+              <div className="card" style={{ border: 'none', boxShadow: 'none', marginBottom: 0 }}>
+                <div className="card-body" style={{ padding: '16px' }}>
+                  <div className="card-head">
+                    <span className="card-title"><i className="fa-solid fa-users"></i> Participating Teams</span>
+                  </div>
+                  {registrations.length === 0 ? (
+                    <EmptyState title="No teams registered" subtitle="No teams have registered for this tournament yet." />
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      {registrations.map(r => (
+                        <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
+                          <div>
+                            <div style={{ fontWeight: 600, color: '#0f172a', fontSize: '13px' }}>{r.team_name}</div>
+                            <div style={{ color: '#64748b', fontSize: '12px' }}>{r.college_name}</div>
+                          </div>
+                          <div style={{ textAlign: 'right' }}>
+                            <StatusBadge status={r.status} />
+                            <div style={{ color: '#64748b', fontSize: '11px', marginTop: '2px' }}>{r.registration_number || '-'}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-              {isCoord && <button className="btn btn-success mt-2" style={{ width: '100%' }} onClick={() => { window.location.href = `/tournaments/${id}/register`; }}><i className="fa-solid fa-plus"></i> Register Team for this Tournament</button>}
             </div>
           )}
 
@@ -79,7 +162,7 @@ export default function TournamentDetails() {
                     {registrations.map(r => (
                       <tr key={r.id}>
                         <td>{r.team_name}</td><td>{r.college_name}</td>
-                        <td><span className={`badge ${r.status === 'Approved' ? 'badge-approved' : r.status === 'Rejected' ? 'badge-rejected' : 'badge-pending'}`}>{r.status}</span></td>
+                        <td><StatusBadge status={r.status} /></td>
                         <td>{r.registration_number}</td>
                         <td>{isAdmin && r.status === 'Pending' && (
                           <div className="btn-group">
@@ -99,16 +182,16 @@ export default function TournamentDetails() {
           {activeTab === 'rules' && (
             <div style={{ marginTop: '1rem' }}>
               {rules ? (
-                <div className="form-row">
-                  <div className="form-group"><label className="field-label">Min Team Size</label><p style={{ color: '#64748b' }}>{rules.min_team_size}</p></div>
-                  <div className="form-group"><label className="field-label">Max Team Size</label><p style={{ color: '#64748b' }}>{rules.max_team_size}</p></div>
-                  <div className="form-group"><label className="field-label">Match Duration (min)</label><p style={{ color: '#64748b' }}>{rules.match_duration}</p></div>
-                  <div className="form-group"><label className="field-label">Points Win/Draw/Loss</label><p style={{ color: '#64748b' }}>{rules.points_win} / {rules.points_draw} / {rules.points_loss}</p></div>
-                  <div className="form-group"><label className="field-label">Tie Break Rules</label><p style={{ color: '#64748b' }}>{rules.tie_break_rules || '-'}</p></div>
-                  <div className="form-group"><label className="field-label">Eligibility</label><p style={{ color: '#64748b' }}>{rules.eligibility_conditions || '-'}</p></div>
+                <div className="form-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+                  <div className="form-group"><label className="field-label">Min Team Size</label><p style={{ color: '#0f172a', fontWeight: 600 }}>{rules.min_team_size}</p></div>
+                  <div className="form-group"><label className="field-label">Max Team Size</label><p style={{ color: '#0f172a', fontWeight: 600 }}>{rules.max_team_size}</p></div>
+                  <div className="form-group"><label className="field-label">Match Duration (min)</label><p style={{ color: '#0f172a', fontWeight: 600 }}>{rules.match_duration}</p></div>
+                  <div className="form-group"><label className="field-label">Points Win/Draw/Loss</label><p style={{ color: '#0f172a', fontWeight: 600 }}>{rules.points_win} / {rules.points_draw} / {rules.points_loss}</p></div>
+                  <div className="form-group" style={{ gridColumn: 'span 2' }}><label className="field-label">Tie Break Rules</label><p style={{ color: '#0f172a', fontWeight: 600 }}>{rules.tie_break_rules || '-'}</p></div>
+                  <div className="form-group" style={{ gridColumn: 'span 2' }}><label className="field-label">Eligibility</label><p style={{ color: '#0f172a', fontWeight: 600 }}>{rules.eligibility_conditions || '-'}</p></div>
                 </div>
               ) : <div className="empty-state"><i className="fa-solid fa-gear"></i><h3>No rules defined yet</h3></div>}
-              {isAdmin && <a href={`/tournaments/${id}/rules`} className="btn btn-primary mt-2" style={{ width: 'fit-content' }}><i className="fa-solid fa-gear"></i> Edit Rules</a>}
+              {isAdmin && <a href={`/tournaments/${id}/rules`} className="btn btn-primary mt-2" style={{ width: 'fit-content', marginTop: '12px' }}><i className="fa-solid fa-gear"></i> Edit Rules</a>}
             </div>
           )}
 

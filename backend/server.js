@@ -154,7 +154,7 @@ app.put('/api/colleges/:id/verify', authenticateToken, requireRole('tournament_a
   try {
     const { status, rejection_reason } = req.body;
     if (!status || !['Verified', 'Rejected'].includes(status)) return res.status(400).json({ error: 'Valid status required' });
-    const college = await get('SELECT id FROM colleges WHERE id = ?', [req.params.id]);
+    const college = await get('SELECT id, status FROM colleges WHERE id = ?', [req.params.id]);
     if (!college) return res.status(404).json({ error: 'College not found' });
     if (college.status !== 'Pending Verification') return res.status(400).json({ error: 'College already processed' });
     if (status === 'Rejected' && !rejection_reason) return res.status(400).json({ error: 'Rejection reason required' });
@@ -709,6 +709,61 @@ app.get('/api/dashboard/stats', authenticateToken, async (req, res) => {
     const totalTeams = await get('SELECT COUNT(*) as cnt FROM teams');
     const totalMatches = await get('SELECT COUNT(*) as cnt FROM matches');
     res.json({ stats: { totalUsers: totalUsers.cnt, totalColleges: totalColleges.cnt, totalTournaments: totalTournaments.cnt, totalTeams: totalTeams.cnt, totalMatches: totalMatches.cnt } });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/public/dashboard', async (req, res) => {
+  try {
+    const results = await all(
+      `SELECT m.id, m.match_number, m.status, m.score_team_a, m.score_team_b, m.result, m.published, m.match_date, m.match_time, m.completion_time,
+              t1.name as team_a_name, t2.name as team_b_name,
+              tn.name as tournament_name, tn.sport
+       FROM matches m
+       LEFT JOIN teams t1 ON m.team_a_id = t1.id
+       LEFT JOIN teams t2 ON m.team_b_id = t2.id
+       LEFT JOIN tournaments tn ON m.tournament_id = tn.id
+       WHERE m.status = 'Completed' AND m.published = 1
+       ORDER BY m.completion_time DESC, m.created_at DESC`
+    );
+
+    const upcoming = await all(
+      `SELECT m.id, m.match_number, m.status, m.match_date, m.match_time, m.venue,
+              t1.name as team_a_name, t2.name as team_b_name,
+              tn.name as tournament_name, tn.sport
+       FROM matches m
+       LEFT JOIN teams t1 ON m.team_a_id = t1.id
+       LEFT JOIN teams t2 ON m.team_b_id = t2.id
+       LEFT JOIN tournaments tn ON m.tournament_id = tn.id
+       WHERE m.status IN ('Scheduled', 'In Progress')
+       ORDER BY m.match_date ASC, m.match_time ASC`
+    );
+
+    const tournaments = await all('SELECT id, name, sport FROM tournaments ORDER BY created_at DESC');
+    const points_table = [];
+    for (const tournament of tournaments) {
+      const standings = await all(
+        `SELECT t.id, t.name, c.name as college_name,
+          COUNT(CASE WHEN m.status = 'Completed' THEN 1 END) as matches_played,
+          SUM(CASE WHEN m.status = 'Completed' AND 
+            ((m.team_a_id = t.id AND m.score_team_a > m.score_team_b) OR (m.team_b_id = t.id AND m.score_team_b > m.score_team_a)) THEN 1 ELSE 0 END) as wins,
+          SUM(CASE WHEN m.status = 'Completed' AND m.score_team_a = m.score_team_b THEN 1 ELSE 0 END) as draws,
+          SUM(CASE WHEN m.status = 'Completed' AND m.score_team_a != m.score_team_b AND
+            ((m.team_a_id = t.id AND m.score_team_a < m.score_team_b) OR (m.team_b_id = t.id AND m.score_team_b < m.score_team_a)) THEN 1 ELSE 0 END) as losses,
+          SUM(CASE WHEN m.team_a_id = t.id THEN COALESCE(m.points_team_a, 0) ELSE COALESCE(m.points_team_b, 0) END) as points
+          FROM teams t
+          LEFT JOIN colleges c ON t.college_id = c.id
+          LEFT JOIN matches m ON (m.team_a_id = t.id OR m.team_b_id = t.id) AND m.tournament_id = ?
+          WHERE t.id IN (SELECT team_id FROM tournament_registrations WHERE tournament_id = ? AND status = 'Approved')
+          GROUP BY t.id
+          ORDER BY points DESC, wins DESC`,
+        [tournament.id, tournament.id]
+      );
+      points_table.push({ tournament: { id: tournament.id, name: tournament.name, sport: tournament.sport }, standings });
+    }
+
+    res.json({ published_results: results, upcoming_matches: upcoming, points_table });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

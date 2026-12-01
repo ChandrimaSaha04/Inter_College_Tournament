@@ -7,11 +7,14 @@ export default function Register() {
   const [form, setForm] = useState({ name: '', email: '', mobile: '', role: 'participant', college_name: '', password: '', confirm_password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
     if (form.password !== form.confirm_password) { setError('Passwords do not match'); return; }
     if (!form.name || !form.email || !form.password) { setError('All required fields must be filled'); return; }
     setLoading(true);
@@ -35,7 +38,7 @@ export default function Register() {
       <div className="auth-card">
         <div className="auth-header">
           <div className="auth-title">
-            <i className="fa-solid fa-user-plus"></i> Create Account
+            <i className="fa-solid fa-user-plus"></i> ICTMS
           </div>
           <div className="auth-subtitle">Join the Inter-College Tournament Management System</div>
         </div>
@@ -69,11 +72,21 @@ export default function Register() {
           </div>
           <div className="form-group">
             <label className="field-label">Password</label>
-            <input type="password" className="form-control" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+            <div className="password-input">
+              <input type={showPassword ? 'text' : 'password'} className="form-control" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                <i className={showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'}></i>
+              </button>
+            </div>
           </div>
           <div className="form-group">
             <label className="field-label">Confirm Password</label>
-            <input type="password" className="form-control" value={form.confirm_password} onChange={(e) => setForm({ ...form, confirm_password: e.target.value })} required />
+            <div className="password-input">
+              <input type={showConfirmPassword ? 'text' : 'password'} className="form-control" value={form.confirm_password} onChange={(e) => setForm({ ...form, confirm_password: e.target.value })} required />
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowConfirmPassword(!showConfirmPassword)} aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}>
+                <i className={showConfirmPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'}></i>
+              </button>
+            </div>
           </div>
           <button className="btn btn-primary" type="submit" disabled={loading} style={{ width: '100%' }}>
             {loading ? (<><i className="fa-solid fa-circle-notch fa-spin"></i> Creating...</>) : (<><i className="fa-solid fa-user-plus"></i> Register Account</>)}
