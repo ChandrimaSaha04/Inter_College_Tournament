@@ -411,7 +411,10 @@ app.post('/api/players', authenticateToken, requireRole('college_coordinator', '
 
 app.get('/api/players/:teamId', authenticateToken, async (req, res) => {
   try {
-    const players = await all('SELECT * FROM players WHERE team_id = ? ORDER BY created_at DESC', [req.params.teamId]);
+    const { teamId } = req.params;
+    const players = teamId === 'all'
+      ? await all('SELECT * FROM players ORDER BY created_at DESC')
+      : await all('SELECT * FROM players WHERE team_id = ? ORDER BY created_at DESC', [teamId]);
     res.json({ players });
   } catch (err) {
     res.status(500).json({ error: err.message });
