@@ -29,6 +29,7 @@ const roleConfig = {
         { label: 'Register College', to: '/college-register', icon: 'fa-university' },
         { label: 'Colleges', to: '/colleges', icon: 'fa-building' },
         { label: 'Teams', to: '/teams', icon: 'fa-users' },
+        { label: 'Create Team', to: '/teams/create', icon: 'fa-plus-circle' },
         { label: 'Players', to: '/players', icon: 'fa-user-graduate' },
         { label: 'Tournaments', to: '/tournaments', icon: 'fa-trophy' },
       ],
@@ -46,6 +47,7 @@ const roleConfig = {
       ],
       Management: [
         { label: 'Teams', to: '/teams', icon: 'fa-users' },
+        { label: 'Create Team', to: '/teams/create', icon: 'fa-plus-circle' },
         { label: 'Players', to: '/players', icon: 'fa-user-graduate' },
         { label: 'Tournaments', to: '/tournaments', icon: 'fa-trophy' },
       ],
