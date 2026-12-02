@@ -69,6 +69,7 @@ const roleConfig = {
         { label: 'Colleges', to: '/colleges', icon: 'fa-building' },
         { label: 'Teams', to: '/teams', icon: 'fa-users' },
         { label: 'Players', to: '/players', icon: 'fa-user-graduate' },
+        { label: 'Verify Players', to: '/players/verify', icon: 'fa-user-check' },
         { label: 'Matches', to: '/matches', icon: 'fa-futbol' },
       ],
       Reports: [
