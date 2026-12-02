@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { authProfile } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -9,10 +10,17 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (token) {
-      fetch('/api/auth/profile', { headers: { Authorization: `Bearer ${token}` } })
-        .then(res => res.json())
-        .then(data => { if (data.user) setUser(data.user); })
-        .catch(() => {})
+      authProfile()
+        .then((res) => {
+          if (res.data?.user) {
+            setUser(res.data.user);
+          }
+        })
+        .catch(() => {
+          localStorage.removeItem('token');
+          setToken(null);
+          setUser(null);
+        })
         .finally(() => setLoading(false));
     } else {
       setLoading(false);
