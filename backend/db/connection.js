@@ -140,7 +140,7 @@ const ready = (async () => {
   for (const sql of schema) await pool.query(sql);
   console.log('Connected to PostgreSQL, tables ready');
 })().catch((err) => {
-  console.error('Database setup failed:', err.message);
+  console.error('Database setup failed:', err);
   process.exit(1);
 });
 
