@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { healthCheck } from "./api"; // adjust the path if api.js is in another folder
+import { healthCheck } from "./services/api"; // adjust the path if api.js is in another folder
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import LandingGate from './components/LandingGate';
