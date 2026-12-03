@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { healthCheck } from "./api"; // adjust the path if api.js is in another folder
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import LandingGate from './components/LandingGate';
@@ -61,8 +63,23 @@ function AppRoutes() {
 }
 
 export default function App() {
+  const [waking, setWaking] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setWaking(true), 3000);
+    healthCheck().finally(() => {
+      clearTimeout(timer);
+      setWaking(false);
+    });
+  }, []);
+
   return (
     <AuthProvider>
+      {waking && (
+        <div style={{ background: "#fef3c7", padding: "8px", textAlign: "center" }}>
+          Waking up the server, please wait up to a minute…
+        </div>
+      )}
       <BrowserRouter>
         <AppRoutes />
       </BrowserRouter>

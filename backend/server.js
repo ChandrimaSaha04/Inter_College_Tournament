@@ -17,7 +17,7 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3000',
 ];
-
+app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use(
   cors({
     origin: (origin, callback) => {

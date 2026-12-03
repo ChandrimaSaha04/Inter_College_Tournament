@@ -1,8 +1,10 @@
 import axios from 'axios';
 
-const API = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL || '/api' });
+// Remove any trailing slash from the env value
+const rawBase = import.meta.env.VITE_API_BASE_URL || '/api';
+const baseURL = rawBase.replace(/\/+$/, '');
 
-
+const API = axios.create({ baseURL, timeout: 60000 });
 API.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -78,7 +80,9 @@ export const tournamentReportCreate = (id, data) => API.post(`/tournaments/${id}
 export const tournamentReportGet = (id) => API.get(`/tournaments/${id}/report`);
 
 // Public (unauthenticated) API instance — no auth interceptor, no sensitive data
-const publicAPI = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL || '/api' });
+// Public (unauthenticated) API instance — no auth interceptor, no sensitive data
+const publicAPI = axios.create({ baseURL, timeout: 60000 });
 export const publicDashboard = () => publicAPI.get('/public/dashboard');
 
 export const dashboardStats = () => API.get('/dashboard/stats');
+export const healthCheck = () => API.get('/health');
