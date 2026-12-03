@@ -10,14 +10,18 @@ const db = require('./db/connection');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const JWT_SECRET = process.env.JWT_SECRET || 'ictms_secret_key_2026';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  console.error('JWT_SECRET is missing');
+  process.exit(1);
+}
 
 const allowedOrigins = [
   'https://inter-college-tournament.vercel.app',
   'http://localhost:5173',
   'http://localhost:3000',
 ];
-app.get("/api/health", (req, res) => res.json({ ok: true }));
+
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -36,8 +40,8 @@ app.use(
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
-
 app.use(express.json());
+app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api', (req, res, next) => { next(); });
@@ -177,7 +181,7 @@ app.post('/api/colleges/register', authenticateToken, requireRole('college_coord
   }
 });
 
-app.put('/api/colleges/:id/verify', authenticateToken, requireRole('tournament_administrator', 'college_coordinator'), async (req, res) => {
+app.put('/api/colleges/:id/verify', authenticateToken, requireRole('tournament_administrator'), async (req, res) => {
   try {
     const { status, rejection_reason } = req.body;
     if (!status || !['Verified', 'Rejected'].includes(status)) return res.status(400).json({ error: 'Valid status required' });
