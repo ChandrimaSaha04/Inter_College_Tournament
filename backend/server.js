@@ -6,7 +6,7 @@ const jwt = require('jsonwebtoken');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const db = require('./db/connection');
+const { run, get, all } = require('./db/connection');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -55,29 +55,6 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
 
-function run(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.run(sql, params, function(err) {
-      if (err) reject(err); else resolve(this);
-    });
-  });
-}
-
-function get(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.get(sql, params, (err, row) => {
-      if (err) reject(err); else resolve(row);
-    });
-  });
-}
-
-function all(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.all(sql, params, (err, rows) => {
-      if (err) reject(err); else resolve(rows);
-    });
-  });
-}
 
 const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
@@ -653,7 +630,7 @@ app.get('/api/tournaments/:id/points-table', authenticateToken, async (req, res)
       'LEFT JOIN colleges c ON t.college_id = c.id ' +
       'LEFT JOIN matches m ON (m.team_a_id = t.id OR m.team_b_id = t.id) AND m.tournament_id = ? ' +
       'WHERE t.id IN (SELECT team_id FROM tournament_registrations WHERE tournament_id = ? AND status = \'Approved\') ' +
-      'GROUP BY t.id ORDER BY points DESC, wins DESC',
+      'GROUP BY t.id, c.name ORDER BY points DESC NULLS LAST, wins DESC',
       [req.params.id, req.params.id]
     );
     res.json({ points_table: teams });
@@ -790,8 +767,8 @@ app.get('/api/public/dashboard', async (req, res) => {
           LEFT JOIN colleges c ON t.college_id = c.id
           LEFT JOIN matches m ON (m.team_a_id = t.id OR m.team_b_id = t.id) AND m.tournament_id = ?
           WHERE t.id IN (SELECT team_id FROM tournament_registrations WHERE tournament_id = ? AND status = 'Approved')
-          GROUP BY t.id
-          ORDER BY points DESC, wins DESC`,
+          GROUP BY t.id, c.name
+ORDER BY points DESC NULLS LAST, wins DESC`,
         [tournament.id, tournament.id]
       );
       points_table.push({ tournament: { id: tournament.id, name: tournament.name, sport: tournament.sport }, standings });
